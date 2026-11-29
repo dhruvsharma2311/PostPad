@@ -1,0 +1,14 @@
+# Virtual environment
+venv/
+.env
+.venv/
+
+# ===========================
+# Streamlit
+# ===========================
+.streamlit/
+
+# ===========================
+# FastAPI / Uvicorn
+# ===========================
+uvicorn.log
