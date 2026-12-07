@@ -25,4 +25,16 @@ class PostResponse(BaseModel):
            from_attributes = True
            
 # class Config - it changes ORM model to pydantic model so we could validate response
-   
+
+
+# --- AUTHENTICATION SCHEMAS --------------------------------------------------------
+ 
+# Validates the final login token payload sent back to the client
+class Token(BaseModel):
+    access_token : str
+    token_type : str
+    
+# Validates the internal structure of the decoded JWT token payload
+class TokenData(BaseModel):
+    id : Optional[int] = None
+ 
