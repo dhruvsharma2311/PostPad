@@ -1,5 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import Optional
+from datetime import datetime
 
 # --- POST SCHEMAS ----------------------------------------------------------
 
@@ -25,8 +26,31 @@ class PostResponse(BaseModel):
            from_attributes = True
            
 # class Config - it changes ORM model to pydantic model so we could validate response
+    
+    
+# --- USER SCHEMAS ----------------------------------------------------------
 
-
+# pydantic model to validate the request for user created
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str 
+    
+# Used for validating returning user data safely (omits the password hash entirely) 
+class UserOutput(BaseModel):
+    id : int
+    email: EmailStr
+    created_at : datetime
+    
+    class Config:
+           from_attributes = True
+      
+           
+# model to validate credentials for login
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+   
+    
 # --- AUTHENTICATION SCHEMAS --------------------------------------------------------
  
 # Validates the final login token payload sent back to the client
@@ -37,4 +61,6 @@ class Token(BaseModel):
 # Validates the internal structure of the decoded JWT token payload
 class TokenData(BaseModel):
     id : Optional[int] = None
+    
+
  

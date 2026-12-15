@@ -13,8 +13,8 @@
 
 from sqlalchemy import create_engine, URL
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import DeclarativeBase,sessionmaker,Mapped, mapped_column
-from sqlalchemy import Integer, String, Boolean, DateTime, text
+from sqlalchemy.orm import DeclarativeBase,sessionmaker,Mapped, mapped_column, relationship
+from sqlalchemy import Integer, String, Boolean, DateTime, text, ForeignKey
 from datetime import datetime
 from config import settings
 from sqlalchemy.orm import Session
@@ -82,10 +82,51 @@ class Post_ORM(Base):
     DateTime,
     server_default=text("CURRENT_TIMESTAMP")
     )
+    # 1. Establish Foreign Key link to the users table ( posts.owner_id → users.id )
+    owner_id: Mapped[int] = mapped_column(
+        #  ondelete="CASCADE" means If a user is deleted, MySQL automatically deletes posts referencing that user
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+    # 2. Relationship property to fetch the user object directly from a post
+    # This lets you access all posts belonging to a user
+    owner: Mapped["User_ORM"] = relationship(back_populates="posts")
+    
+    
 
-   # if they don't already exist and if they exist it would not touch it (modify it)
-   # 6. Create all tables in the MySQL database (if they don't exist yet)
-    Base.metadata.create_all(engine)
+# Table 2 - users
+class User_ORM(Base):
+    __tablename__ = "users"
+    
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+    email: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        unique=True  # <-- Add this
+    )
+    password: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+    # Relationship to automatically fetch all posts owned by this user
+    posts: Mapped[list["Post_ORM"]] = relationship(back_populates="owner")
+
+ 
+
+# if they don't already exist and if they exist it would not touch it (modify it)
+# 6. Create all tables in the MySQL database (if they don't exist yet)
+Base.metadata.create_all(engine)
+# dont use it as now because Alembic manages your database schema,
+# you want schema changes to happen through migration files
+
 
 # 7. Database dependency
 def get_db():
@@ -95,6 +136,5 @@ def get_db():
         yield db
     finally:
         db.close()
-
 
     
