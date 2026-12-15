@@ -13,10 +13,12 @@ class Settings(BaseSettings):
     database_hostname: str
     database_port: int  
     database_name: str
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
 
     # Modern Pydantic v2 configuration style
     model_config = SettingsConfigDict(env_file=".env")
 
 # Instantiate it once so it can be imported elsewhere
 settings = Settings()
-
