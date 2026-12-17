@@ -1,8 +1,12 @@
 from pwdlib import PasswordHash
+from fastapi import Depends, HTTPException
 from datetime import datetime, timedelta, timezone
 import jwt
 from jwt.exceptions import InvalidTokenError
 from pydantic_schemas import TokenData
+from database import get_db, User_ORM
+from sqlalchemy.orm import Session
+from sqlalchemy import select
 from fastapi.security import OAuth2PasswordBearer
 from config import settings
 
@@ -70,4 +74,31 @@ def verify_access_token(token : str , credentials_exception):
         
     except InvalidTokenError:
         raise credentials_exception
- 
+    
+    
+    
+# function dependency passed as path operation 
+# take the token from the request automatically and 
+# verify if the token is correct and fetch the id of the user from the database 
+def get_current_user(token : str = Depends(oauth2_scheme),
+                     db : Session = Depends(get_db)):   
+    
+    credentials_exception = HTTPException(status_code= 401,
+        detail="Could not validate credentials",
+        headers= {"WWW-Authenticate": "Bearer"}
+    )
+    
+    token_data = verify_access_token(token, credentials_exception)
+    
+    # find user from the database using its id
+    user = db.scalar(select(User_ORM).where(User_ORM.id == token_data.id))
+    
+    if user is None:
+        raise credentials_exception
+    
+    # # Returns the full database User object to your routes
+    return user
+
+# Because verify_access_token creates and returns an instance of a Pydantic model
+# (TokenData(id=user_id)), your token variable becomes that Pydantic object.Therefore,
+# token.id returns the exact user ID str that was extracted from the decoded JWT payload.
