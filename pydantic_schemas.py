@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, Literal
 from datetime import datetime
 
 # --- POST SCHEMAS ----------------------------------------------------------
@@ -19,6 +19,10 @@ class PostResponse(BaseModel):
     published: bool
     owner_id: int 
 
+# model for output of the join table - giving the no.of votes 
+class PostVote(BaseModel):
+    post : PostResponse
+    votes: int
     
     # for your pydantic model you need to add this config class 
     # it will tell your pydantic model to read the data even if it is not a dict 
@@ -63,4 +67,8 @@ class TokenData(BaseModel):
     id : Optional[int] = None
     
 
- 
+# --- VOTE SCHEMAS ---------------------------------------------------------------------
+class Vote(BaseModel):
+    post_id : int
+    direction: Literal[0, 1]  # Strictly allows only 0 (remove vote) or 1 (add vote)
+    
