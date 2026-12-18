@@ -12,12 +12,10 @@
 # example of ORM is :- SQLModel built with sqlalchemy, pydantic
 
 from sqlalchemy import create_engine, URL
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import DeclarativeBase,sessionmaker,Mapped, mapped_column, relationship
 from sqlalchemy import Integer, String, Boolean, DateTime, text, ForeignKey
 from datetime import datetime
 from config import settings
-from sqlalchemy.orm import Session
 
 """ 
 1. Database URL
@@ -120,6 +118,28 @@ class User_ORM(Base):
     posts: Mapped[list["Post_ORM"]] = relationship(back_populates="owner")
 
  
+ 
+ 
+# Table 3 - Votes (Composite Primary Key prevents a user from liking the same post twice)
+class Vote_ORM(Base):
+    __tablename__ = "votes"
+
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True
+    )
+    post_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("posts.id", ondelete="CASCADE"),
+        primary_key=True
+    )  
+    
+    # One distinction: your Vote_ORM currently has foreign keys but no ORM relationship() properties.
+    # That's not incorrect. You only need to add relationships if you want 
+    # convenient navigation between vote records, users and posts.
+    # example : vote.user or vote.post which is not needed here 
+
 
 # if they don't already exist and if they exist it would not touch it (modify it)
 # 6. Create all tables in the MySQL database (if they don't exist yet)
@@ -136,5 +156,6 @@ def get_db():
         yield db
     finally:
         db.close()
+
 
     
